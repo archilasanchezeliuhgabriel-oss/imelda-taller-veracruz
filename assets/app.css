@@ -257,7 +257,35 @@ tr:hover td { background: #FAF5FB; }
 .anexo-box { background: var(--m3-surface-container); border-left: 4px solid var(--m3-secondary); padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; white-space: pre-wrap; }
 .match-box { background: #E9DDFF; border-left: 4px solid var(--m3-primary); padding: 11px 14px; border-radius: 12px; margin-bottom: 10px; }
 
+.ot-dbl { cursor: copy; user-select: all; padding: 2px 5px; border-radius: 6px; transition: background 0.15s; }
+.ot-dbl:hover { background: var(--m3-secondary-container); }
+
+.anexo-cell { display: flex; align-items: center; justify-content: space-between; gap: 8px; max-width: 300px; }
+.anexo-txt { overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12.2px; }
+.btn-copy {
+  flex-shrink: 0; border: 1px solid var(--m3-outline); background: var(--m3-surface); color: var(--m3-muted);
+  border-radius: 8px; width: 28px; height: 28px; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; padding: 0; transition: all 0.15s;
+}
+.btn-copy:hover { background: var(--m3-secondary-container); color: var(--m3-text); border-color: var(--m3-secondary); }
+
+.m3-toast {
+  position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom));
+  transform: translateX(-50%) translateY(16px);
+  background: #322F35; color: #F5EFF7; padding: 10px 18px; border-radius: 999px;
+  font-size: 13px; font-weight: 500; box-shadow: 0 6px 20px rgba(0,0,0,0.25);
+  opacity: 0; pointer-events: none; transition: opacity 0.2s, transform 0.2s; z-index: 2000;
+}
+.m3-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
 @media (max-width: 720px) {
-  .charts-2col { grid-template-columns: 1fr; }
-  .chart-box { height: 270px; }
+  body { padding-bottom: env(safe-area-inset-bottom); }
+  .m3-top-inner { padding: calc(10px + env(safe-area-inset-top)) 12px 6px; }
+  .m3-slicer-bar, .m3-tabs { padding-left: 12px; padding-right: 12px; }
+  .container { padding: 0; margin: 8px 0 32px; }
+  .tab-pane { gap: 10px; }
+  .kpi-strip { padding: 0 10px; gap: 10px; }
+  .m3-card, .kpi-card { border-radius: 18px; border-left: none; border-right: none; padding: 14px 12px; }
+  .charts-2col { grid-template-columns: 1fr; gap: 10px; }
+  .chart-box { height: 260px; }
 }

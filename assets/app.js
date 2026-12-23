@@ -19,6 +19,36 @@
   const esc = (s) =>
     String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
+  const COPY_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`;
+  let toastTimer = null;
+  function showToast(msg) {
+    const t = document.getElementById("m3-toast");
+    if (!t) return;
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove("show"), 2200);
+  }
+  async function copyText(text, label) {
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      showToast(label || "Copiado al portapapeles");
+    } catch {
+      showToast("No se pudo copiar");
+    }
+  }
+
   const selPeriod = document.getElementById("sel-period");
   const selUnitStatus = document.getElementById("sel-unit-status");
   const inpUnitSearch = document.getElementById("inp-unit-search");
@@ -179,11 +209,16 @@
       )
       .join("");
     modalBody.innerHTML = `
-      <div class="anexo-box"><strong>Anexo / Trabajo Reportado:</strong>\n${esc(desc)}</div>
+      <div class="anexo-box" style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
+        <div><strong>Anexo / Trabajo Reportado:</strong>\n${esc(desc)}</div>
+        <button class="btn-copy" id="modal-copy-anexo" title="Copiar anexo">${COPY_SVG}</button>
+      </div>
       <table>
         <thead><tr><th>Fecha</th><th>Artículo</th><th>Descripción</th><th>Especialidad</th><th class="num">Cant.</th><th class="num">Importe</th></tr></thead>
         <tbody>${rowsHtml}</tbody>
       </table>`;
+    const mCopy = document.getElementById("modal-copy-anexo");
+    if (mCopy) mCopy.onclick = () => copyText(desc, "Anexo copiado al portapapeles");
     modalBg.hidden = false;
   }
 
@@ -428,13 +463,18 @@
           const anexoPreview = o.anexo_texto || o.descripcion_corta || "—";
           return `
       <tr>
-        <td><strong>${esc(o.ot)}</strong></td>
+        <td><strong class="ot-dbl" data-copy-ot="${esc(o.ot)}" title="Doble clic para copiar orden">${esc(o.ot)}</strong></td>
         <td><span class="badge info">${esc(o.tior)}</span></td>
         <td>${esc(o.autobus)}</td>
         <td>${esc(o.marca)}</td>
         <td>${esc(o.fecha_max)}</td>
         <td>${esc(o.grupos.join(", "))}</td>
-        <td style="max-width:280px;">${esc(anexoPreview)}</td>
+        <td>
+          <div class="anexo-cell">
+            <span class="anexo-txt" title="${esc(anexoPreview)}">${esc(anexoPreview)}</span>
+            ${anexoPreview !== "—" ? `<button class="btn-copy" data-copy-anexo="${idx}" title="Copiar anexo">${COPY_SVG}</button>` : ""}
+          </div>
+        </td>
         <td class="num">${o.partidas}</td>
         <td class="num"><strong>${fmtMoney(o.importe_total)}</strong></td>
         <td><button class="btn-sm" data-oidx="${idx}">Ver partidas</button></td>
@@ -442,6 +482,15 @@
         }
       )
       .join("");
+    tbOts.querySelectorAll("[data-copy-ot]").forEach((el) => {
+      el.ondblclick = () => copyText(el.dataset.copyOt, `Orden ${el.dataset.copyOt} copiada al portapapeles`);
+    });
+    tbOts.querySelectorAll("[data-copy-anexo]").forEach((btn) => {
+      btn.onclick = () => {
+        const o = otsShow[Number(btn.dataset.copyAnexo)];
+        copyText(o.anexo_texto || o.descripcion_corta || "", "Anexo copiado al portapapeles");
+      };
+    });
     tbOts.querySelectorAll("button[data-oidx]").forEach((b) => (b.onclick = () => openOtModal(otsShow[Number(b.dataset.oidx)])));
     document.getElementById("btn-xlsx-ots").onclick = () =>
       exportSheet(
