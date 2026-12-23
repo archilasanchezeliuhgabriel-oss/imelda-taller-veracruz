@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#FDF8FD" />
+  <title>IMELDA · Taller Veracruz</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/app.css" />
+</head>
+<body>
+  <header class="m3-topbar">
+    <div class="m3-top-inner">
+      <div class="m3-brand">
+        <img src="assets/LogoADO.svg" alt="ADO" class="ado-logo" />
+        <div>
+          <h1>IMELDA · Imagen Electrónica</h1>
+          <span class="m3-sub" id="hdr-meta">Taller Veracruz</span>
+        </div>
+      </div>
+
+      <div class="m3-controls">
+        <select id="sel-period" class="m3-select" aria-label="Periodo"></select>
+        <div class="m3-segmented" id="srv-seg" role="group" aria-label="Servicio">
+          <button class="seg-btn active" data-srv="ALL">Todos</button>
+          <button class="seg-btn" data-srv="FORANEO">Foráneo</button>
+          <button class="seg-btn" data-srv="ESPECIALIZADO">Especializado</button>
+        </div>
+        <a class="m3-fab-btn" href="downloads/IMELDA_ACTUALIZADO.xlsx" download>⬇ Excel</a>
+      </div>
+    </div>
+
+    <!-- Segmentadores interactivos de Marca Comercial -->
+    <div class="m3-slicer-bar">
+      <span class="slicer-lbl">Marcas:</span>
+      <div class="m3-chips" id="marca-chips"></div>
+    </div>
+
+    <nav class="m3-tabs" id="tabs-nav">
+      <button class="tab-btn active" data-tab="resumen">Resumen</button>
+      <button class="tab-btn" data-tab="recuento">Recuento</button>
+      <button class="tab-btn" data-tab="costos">Costos</button>
+      <button class="tab-btn" data-tab="imagen">IMAGEN</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <!-- RESUMEN -->
+    <section class="tab-pane active" id="tab-resumen">
+      <div class="kpi-strip" id="kpi-strip"></div>
+
+      <div class="charts-2col">
+        <div class="m3-card">
+          <div class="card-head row-between">
+            <div>
+              <h2>Meta vs. Real: Foráneo y Especializado</h2>
+              <p class="sub">Unidades únicas reportadas contra meta mínima del 20%</p>
+            </div>
+            <div class="export-btns">
+              <button class="btn-xs" data-chart-svg="chart-srv-bar" data-name="imelda_meta_vs_real">SVG</button>
+              <button class="btn-xs" data-chart-eps="chart-srv-bar" data-name="imelda_meta_vs_real">EPS</button>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-srv-bar"></div>
+        </div>
+
+        <div class="m3-card">
+          <div class="card-head row-between">
+            <div>
+              <h2>Inversión de Imagen por Marca</h2>
+              <p class="sub">Distribución del gasto en Hojalatería, Pintura y Telemática</p>
+            </div>
+            <div class="export-btns">
+              <button class="btn-xs" data-chart-svg="chart-marca-pie" data-name="imelda_inversion_marca">SVG</button>
+              <button class="btn-xs" data-chart-eps="chart-marca-pie" data-name="imelda_inversion_marca">EPS</button>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-marca-pie"></div>
+        </div>
+      </div>
+
+      <div class="m3-card">
+        <div class="card-head row-between">
+          <div>
+            <h2>Unidades Reportadas vs. Meta por Marca Comercial</h2>
+            <p class="sub">Comparativo por marca con paleta diferenciada</p>
+          </div>
+          <div class="export-btns">
+            <button class="btn-xs" data-chart-svg="chart-marcas" data-name="imelda_marcas_meta">SVG</button>
+            <button class="btn-xs" data-chart-eps="chart-marcas" data-name="imelda_marcas_meta">EPS</button>
+          </div>
+        </div>
+        <div class="chart-box" id="chart-marcas"></div>
+      </div>
+    </section>
+
+    <!-- RECUENTO -->
+    <section class="tab-pane" id="tab-recuento">
+      <div class="m3-card">
+        <div class="card-head row-between">
+          <div>
+            <h2>Cumplimiento por Marca Comercial</h2>
+            <p class="sub">Meta mínima del 20% sobre el parque vehicular activo</p>
+          </div>
+          <button class="btn-tonal" id="btn-xlsx-marcas">⬇ Exportar Excel</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Marca</th>
+                <th>Servicio</th>
+                <th class="num">Parque</th>
+                <th class="num">Meta 20%</th>
+                <th class="num">Reportadas</th>
+                <th class="num">% Meta</th>
+                <th class="num">Realizadas</th>
+                <th class="num">Pendientes</th>
+                <th class="num">% Cierre</th>
+                <th class="num">Reportes</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-marcas"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="m3-card">
+        <div class="card-head row-between">
+          <div>
+            <h2>Unidades Reportadas y Órdenes Relacionadas</h2>
+            <p class="sub">Cruce por número de orden y similitud con trabajos realizados</p>
+          </div>
+          <div class="inline-filters">
+            <select id="sel-unit-status">
+              <option value="ALL">Todos</option>
+              <option value="PENDIENTE">Pendientes</option>
+              <option value="CORREGIDO">Corregidos</option>
+            </select>
+            <input type="search" id="inp-unit-search" placeholder="Buscar unidad u orden..." />
+            <button class="btn-tonal" id="btn-xlsx-unidades">⬇ Excel</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Autobús</th>
+                <th>Marca</th>
+                <th>Servicio</th>
+                <th>Estatus</th>
+                <th class="num">Rep.</th>
+                <th class="num">Pend.</th>
+                <th>Órdenes Relacionadas</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-unidades"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- COSTOS -->
+    <section class="tab-pane" id="tab-costos">
+      <div class="m3-card">
+        <div class="card-head row-between">
+          <div>
+            <h2>Gasto en Órdenes Correctivas y de Imagen</h2>
+            <p class="sub">Órdenes WW, WE, WR y WG (Hojalatería, Pintura y Telemática)</p>
+          </div>
+          <div class="inline-filters">
+            <select id="sel-tior">
+              <option value="ALL">Todas (WW / WE / WR / WG)</option>
+              <option value="WW">WW</option>
+              <option value="WE">WE</option>
+              <option value="WR">WR</option>
+              <option value="WG">WG</option>
+            </select>
+            <input type="search" id="inp-ot-search" placeholder="Buscar orden o autobús..." />
+            <button class="btn-tonal" id="btn-xlsx-ots">⬇ Excel</button>
+          </div>
+        </div>
+        <div class="breakdown-grid" id="costos-breakdown"></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Orden</th>
+                <th>Tipo</th>
+                <th>Autobús</th>
+                <th>Marca</th>
+                <th>Fecha</th>
+                <th>Especialidad</th>
+                <th>Anexo / Trabajo Reportado</th>
+                <th class="num">Partidas</th>
+                <th class="num">Importe</th>
+                <th>Detalle</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-ots"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMAGEN -->
+    <section class="tab-pane" id="tab-imagen">
+      <div class="charts-2col">
+        <div class="m3-card">
+          <div class="card-head row-between">
+            <div>
+              <h2>Gasto por Marca y Especialidad</h2>
+              <p class="sub">Hojalatería, Pintura y Telemática</p>
+            </div>
+            <div class="export-btns">
+              <button class="btn-xs" data-chart-svg="chart-imagen-marca" data-name="imelda_gasto_marca">SVG</button>
+              <button class="btn-xs" data-chart-eps="chart-imagen-marca" data-name="imelda_gasto_marca">EPS</button>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-imagen-marca"></div>
+        </div>
+
+        <div class="m3-card">
+          <div class="card-head row-between">
+            <div>
+              <h2>Tendencia Mensual de Gasto</h2>
+              <p class="sub">Evolución mensual en órdenes de imagen</p>
+            </div>
+            <div class="export-btns">
+              <button class="btn-xs" data-chart-svg="chart-imagen-mes" data-name="imelda_gasto_mensual">SVG</button>
+              <button class="btn-xs" data-chart-eps="chart-imagen-mes" data-name="imelda_gasto_mensual">EPS</button>
+            </div>
+          </div>
+          <div class="chart-box" id="chart-imagen-mes"></div>
+        </div>
+      </div>
+
+      <div class="m3-card">
+        <div class="card-head">
+          <h2>Top 15 Autobuses con Mayor Inversión</h2>
+          <p class="sub">Unidades con mayor gasto de imagen en el periodo</p>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Autobús</th>
+                <th>Marca</th>
+                <th>Servicio</th>
+                <th class="num">Órdenes</th>
+                <th class="num">Gasto Total</th>
+              </tr>
+            </thead>
+            <tbody id="tbl-top-buses"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="modal-bg" hidden>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modal-title">Detalle</h3>
+        <button id="modal-close" type="button">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="assets/echarts.min.js"></script>
+  <script src="assets/xlsx.full.min.js"></script>
+  <script src="assets/vector_export.js"></script>
+  <script src="data/imelda_data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
